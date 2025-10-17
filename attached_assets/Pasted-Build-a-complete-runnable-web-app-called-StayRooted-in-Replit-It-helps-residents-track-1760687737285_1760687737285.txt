@@ -1,0 +1,115 @@
+Build a complete, runnable **web app** called **StayRooted** in **Replit**. It helps residents track neighborhood developments and organize petitions to fight displacement. **Web-only** and **no external APIs** (no maps/OAuth/email/SMS/data portals). **No user accounts or login** at all.
+
+**Stack & setup**
+
+* Client: React + Vite + TypeScript, Tailwind, React Router, React Query, Zod, IndexedDB (`idb`) for offline cache + queued actions.
+* Server: Node + Express + TypeScript, `better-sqlite3`, `multer`, `helmet`.
+* Storage: SQLite file on the server; local image uploads to `/server/uploads`.
+* PWA: installable; cache app shell + last feed; offline read; queue petition signatures and sync on reconnect.
+* Seeds: JSON in `/server/seed` (neighborhoods, developments, businesses). Auto-ingest on first boot.
+* Scripts: root `npm run dev` runs client+server via `concurrently`. Include ESLint/Prettier.
+
+**Data model (SQLite)**
+
+* `neighborhoods(id, name, city, state)`
+* `developments(id, title, address_text, neighborhood_id, description, tags_json, status CHECK('proposed','in_review','approved','halted') DEFAULT 'proposed', source_type CHECK('official','community') DEFAULT 'community', verified INTEGER DEFAULT 0, created_at TEXT, updated_at TEXT)`
+* `development_images(id, development_id, path, caption)`
+* `petitions(id, development_id UNIQUE, title, body, created_at TEXT)`
+* `signatures(id, petition_id, signer_label, neighborhood_id, comment, created_at TEXT)`
+* `businesses(id, name, category, address_text, neighborhood_id, description)`
+* `business_development_links(id, business_id, development_id)`
+* `reports(id, development_id, evidence_links_text, meeting_notice_text, attachment_paths_json, approved INTEGER DEFAULT 0, created_at TEXT, updated_at TEXT)`
+* `audit_log(id, action, entity, entity_id, payload_json, created_at TEXT)`
+
+**No-auth “moderation mode” (demo-friendly)**
+
+* Implement a **local-only** moderation toggle: visiting `/admin?demo=1` sets `localStorage.moderator=true`. A visible “Demo moderator mode” badge appears when enabled. This is **not secure** and is fine for hackathon demos.
+* With moderator mode on: show **Admin Dashboard** to approve/decline/merge reports, mark developments Verified, and edit entries.
+
+**Features**
+
+1. **Feed (Home `/`)**
+
+   * Cards for developments: title, neighborhood, status chip, tags, Verified/Unverified badge, created date.
+   * Filters: neighborhood, status, tags, verified-only, free-text search.
+   * Client caches last feed in IndexedDB for offline.
+
+2. **Development Detail (`/dev/:id`)**
+
+   * Description, images (local upload), status timeline (Created → Reported → Approved/Halted), “Why it matters”.
+   * **Petition panel**: create if none exists, view if present; show signature count and comments; **Export CSV** of signatures.
+
+3. **Community Report (`/report`)**
+
+   * Multi-step submit: basics → details → evidence (links-as-text, flyer/photo upload) → review.
+   * Client Zod validation.
+   * **Duplicate suggestions** using simple string-similarity (title + address) against existing developments.
+   * Submissions create a `reports` row and (if needed) a draft `developments` row (status `proposed`, source `community`, verified=0).
+
+4. **Petitions**
+
+   * One petition per development.
+   * **Sign without auth**: ask for `signer_label` (e.g., name/initials), neighborhood (dropdown), optional comment.
+   * Works offline: queue signatures in IndexedDB and sync on reconnect.
+   * CSV export route: `GET /api/petitions/:id/signatures.csv`.
+
+5. **Small Businesses (`/businesses`)**
+
+   * Directory list + detail; filter by category.
+   * Link businesses to developments (visible when moderator mode is on).
+
+6. **Admin Dashboard (`/admin`, visible only when `localStorage.moderator=true`)**
+
+   * Pending reports queue with approve/reject/merge.
+   * Edit development fields, toggle Verified.
+   * Recent audit log.
+
+**REST API (Express, JSON)**
+
+* `GET /api/neighborhoods`
+* `GET /api/developments` (query: `neighborhoodId,status,verified,q,tags`)
+* `GET /api/developments/:id`
+* `POST /api/developments` (moderator mode only)
+* `POST /api/developments/:id/images` (multipart → `/server/uploads`)
+* `PATCH /api/developments/:id` (moderator mode only)
+* `POST /api/reports` (public)
+* `GET /api/reports/pending` (moderator mode)
+* `POST /api/reports/:id/approve|reject|merge` (moderator mode)
+* `POST /api/developments/:id/petition` (public)
+* `GET /api/petitions/:id`
+* `POST /api/petitions/:id/sign` (public; queue supported client-side)
+* `GET /api/petitions/:id/signatures.csv`
+* `GET /api/businesses`
+* `POST /api/businesses` and `POST /api/businesses/:id/link` (moderator mode)
+
+**PWA**
+
+* Service worker caches shell + last feed/dev/petitions.
+* Background sync (or retry on focus) to flush queued signatures.
+* Manifest + icons; install prompt.
+
+**Project structure**
+
+```
+stayrooted/
+  package.json (workspaces: client, server)
+  /client  (Vite React TS)
+  /server  (Express TS + better-sqlite3)
+    /uploads
+    /seed (neighborhoods.json, developments.json, businesses.json)
+```
+
+**Definition of Done (demo flow)**
+
+* `npm install` → `npm run dev` starts client+server in Replit.
+* On Home: see seeded developments; filter works; open a detail page.
+* Submit a **community report** with an image.
+* Visit `/admin?demo=1` to enable moderator mode; approve the report → shows as Verified on feed.
+* Create a **petition**, add ≥3 **signatures** (works offline + sync), export **CSV**.
+* No external API calls; no login.
+
+**Quality**
+
+* Clean Tailwind UI (rounded cards, soft shadows), accessible forms, toasts, empty states.
+* Zod validation server + client; helmet; file type/size checks for uploads.
+* A concise README with quick start and a 60–90s demo script.
