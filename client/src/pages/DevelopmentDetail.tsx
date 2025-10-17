@@ -19,6 +19,7 @@ import { useState } from "react";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
+import { RichTextDisplay } from "@/components/ui/rich-text-display";
 
 export default function DevelopmentDetail() {
   const { id } = useParams();
@@ -196,7 +197,7 @@ export default function DevelopmentDetail() {
 
         <TabsContent value="description">
           <Card className="p-6">
-            <p className="text-foreground whitespace-pre-wrap">{development.description}</p>
+            <RichTextDisplay content={development.description} />
           </Card>
         </TabsContent>
 

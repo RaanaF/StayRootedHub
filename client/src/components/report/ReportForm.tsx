@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useForm } from "react-hook-form";
+import { useForm, Controller } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { ArrowLeft, ArrowRight, Upload, X, CheckCircle2, AlertTriangle } from "lucide-react";
@@ -18,6 +18,8 @@ import {
 import { useToast } from "@/hooks/use-toast";
 import type { Neighborhood } from "@shared/schema";
 import { Badge } from "@/components/ui/badge";
+import { RichTextEditor } from "@/components/ui/rich-text-editor";
+import { RichTextDisplay } from "@/components/ui/rich-text-display";
 
 const formSchema = z.object({
   title: z.string().min(5, "Title must be at least 5 characters"),
@@ -71,7 +73,17 @@ export function ReportForm({
   };
 
   const handleNext = async () => {
-    const isValid = await form.trigger();
+    let fieldsToValidate: (keyof FormData)[] = [];
+    
+    if (step === 1) {
+      fieldsToValidate = ['title', 'addressText', 'neighborhoodId'];
+    } else if (step === 2) {
+      fieldsToValidate = ['description', 'tags'];
+    } else if (step === 3) {
+      fieldsToValidate = ['evidenceLinksText', 'meetingNoticeText'];
+    }
+    
+    const isValid = await form.trigger(fieldsToValidate);
     if (isValid) {
       setStep((s) => Math.min(s + 1, 4));
     }
@@ -210,12 +222,16 @@ export function ReportForm({
 
             <div className="space-y-2">
               <Label htmlFor="description">Description *</Label>
-              <Textarea
-                id="description"
-                {...form.register("description")}
-                placeholder="Describe the development, its impact, and why it matters to the community..."
-                rows={6}
-                data-testid="textarea-description"
+              <Controller
+                name="description"
+                control={form.control}
+                render={({ field }) => (
+                  <RichTextEditor
+                    content={field.value}
+                    onChange={field.onChange}
+                    placeholder="Describe the development, its impact, and why it matters to the community..."
+                  />
+                )}
               />
               {form.formState.errors.description && (
                 <p className="text-sm text-destructive">
@@ -246,23 +262,31 @@ export function ReportForm({
 
             <div className="space-y-2">
               <Label htmlFor="evidence">Evidence Links (optional)</Label>
-              <Textarea
-                id="evidence"
-                {...form.register("evidenceLinksText")}
-                placeholder="Paste relevant links (news articles, official notices, etc.)"
-                rows={4}
-                data-testid="textarea-evidence"
+              <Controller
+                name="evidenceLinksText"
+                control={form.control}
+                render={({ field }) => (
+                  <RichTextEditor
+                    content={field.value || ''}
+                    onChange={field.onChange}
+                    placeholder="Add relevant links (news articles, official notices, etc.)"
+                  />
+                )}
               />
             </div>
 
             <div className="space-y-2">
               <Label htmlFor="meeting">Meeting Notice (optional)</Label>
-              <Textarea
-                id="meeting"
-                {...form.register("meetingNoticeText")}
-                placeholder="Information about public meetings or hearings"
-                rows={4}
-                data-testid="textarea-meeting"
+              <Controller
+                name="meetingNoticeText"
+                control={form.control}
+                render={({ field }) => (
+                  <RichTextEditor
+                    content={field.value || ''}
+                    onChange={field.onChange}
+                    placeholder="Information about public meetings or hearings"
+                  />
+                )}
               />
             </div>
 
@@ -347,7 +371,7 @@ export function ReportForm({
 
               <div>
                 <Label className="text-muted-foreground">Description</Label>
-                <p className="text-sm">{form.watch("description")}</p>
+                <RichTextDisplay content={form.watch("description")} />
               </div>
 
               {form.watch("tags") && (

@@ -6,6 +6,12 @@ StayRooted is a Progressive Web App that empowers residents to track neighborhoo
 
 The platform serves as a civic engagement tool where residents can monitor developments (proposed, in-review, approved, or halted), report new developments with evidence, create and sign petitions, and support local businesses affected by development. A demo moderator mode allows users to explore content moderation features without requiring secure authentication.
 
+**Recent Additions:**
+- Rich text editing for development descriptions and report evidence using TipTap WYSIWYG editor
+- Formatting toolbar with bold, italic, lists, links, undo/redo
+- Backwards compatible display of existing plain text content
+- Step-by-step validation for multi-step report form
+
 ## User Preferences
 
 Preferred communication style: Simple, everyday language.
@@ -107,6 +113,7 @@ Preferred communication style: Simple, everyday language.
 - **UI Components**: Radix UI primitives (@radix-ui/react-*)
 - **Styling**: Tailwind CSS with custom design tokens
 - **Forms**: React Hook Form + @hookform/resolvers + Zod
+- **Rich Text Editor**: TipTap (@tiptap/react, @tiptap/starter-kit, @tiptap/extension-link, @tiptap/extension-placeholder)
 - **Data Fetching**: TanStack Query (@tanstack/react-query)
 - **Routing**: Wouter (lightweight React router)
 - **CSV Export**: json2csv (Parser class for petition signatures)
