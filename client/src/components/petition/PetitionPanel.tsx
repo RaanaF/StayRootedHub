@@ -17,6 +17,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { ShareButton } from "./ShareButton";
 
 interface PetitionPanelProps {
   developmentId: string;
@@ -184,16 +185,23 @@ export function PetitionPanel({
                 <p className="text-sm text-muted-foreground">signatures</p>
               </div>
             </div>
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={handleExport}
-              data-testid="button-export-csv"
-              disabled={!isOnline}
-            >
-              <Download className="h-4 w-4 mr-2" />
-              Export CSV
-            </Button>
+            <div className="flex gap-2">
+              <ShareButton
+                developmentId={developmentId}
+                petitionTitle={petition.title}
+                developmentTitle={petition.development.title}
+              />
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={handleExport}
+                data-testid="button-export-csv"
+                disabled={!isOnline}
+              >
+                <Download className="h-4 w-4 mr-2" />
+                Export CSV
+              </Button>
+            </div>
           </div>
 
           <div>

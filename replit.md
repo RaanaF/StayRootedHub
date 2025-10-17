@@ -9,8 +9,11 @@ The platform serves as a civic engagement tool where residents can monitor devel
 **Recent Additions:**
 - Rich text editing for development descriptions and report evidence using TipTap WYSIWYG editor
 - Formatting toolbar with bold, italic, lists, links, undo/redo
-- Backwards compatible display of existing plain text content
+- Backwards compatible display of existing plain text content with XSS protection via DOMPurify
 - Step-by-step validation for multi-step report form
+- Shareable petition links with social media integration (Twitter, Facebook, Email)
+- Copy-to-clipboard functionality for petition URLs
+- Open Graph meta tags for enhanced social media previews
 
 ## User Preferences
 

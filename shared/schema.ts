@@ -138,6 +138,33 @@ export const insertAuditLogSchema = createInsertSchema(auditLog).omit({ id: true
 export type InsertAuditLog = z.infer<typeof insertAuditLogSchema>;
 export type AuditLog = typeof auditLog.$inferSelect;
 
+// Tags
+export const tags = sqliteTable("tags", {
+  id: text("id").primaryKey(),
+  name: text("name").notNull().unique(),
+  approved: integer("approved", { mode: 'boolean' }).notNull().default(false),
+  usageCount: integer("usage_count").notNull().default(0),
+  createdAt: text("created_at").notNull(),
+});
+
+export const insertTagSchema = createInsertSchema(tags, {
+  approved: z.boolean().optional(),
+  usageCount: z.number().optional(),
+}).omit({ id: true, createdAt: true });
+export type InsertTag = z.infer<typeof insertTagSchema>;
+export type Tag = typeof tags.$inferSelect;
+
+// Development Tags (many-to-many relationship)
+export const developmentTags = sqliteTable("development_tags", {
+  id: text("id").primaryKey(),
+  developmentId: text("development_id").notNull().references(() => developments.id, { onDelete: "cascade" }),
+  tagId: text("tag_id").notNull().references(() => tags.id, { onDelete: "cascade" }),
+});
+
+export const insertDevelopmentTagSchema = createInsertSchema(developmentTags).omit({ id: true });
+export type InsertDevelopmentTag = z.infer<typeof insertDevelopmentTagSchema>;
+export type DevelopmentTag = typeof developmentTags.$inferSelect;
+
 // Extended types with relations for frontend use
 export type DevelopmentWithDetails = Development & {
   neighborhood: Neighborhood;

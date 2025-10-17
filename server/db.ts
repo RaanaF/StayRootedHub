@@ -101,6 +101,22 @@ export function initializeDatabase() {
       payload_json TEXT NOT NULL,
       created_at TEXT NOT NULL
     );
+
+    CREATE TABLE IF NOT EXISTS tags (
+      id TEXT PRIMARY KEY,
+      name TEXT NOT NULL UNIQUE,
+      approved INTEGER NOT NULL DEFAULT 0,
+      usage_count INTEGER NOT NULL DEFAULT 0,
+      created_at TEXT NOT NULL
+    );
+
+    CREATE TABLE IF NOT EXISTS development_tags (
+      id TEXT PRIMARY KEY,
+      development_id TEXT NOT NULL,
+      tag_id TEXT NOT NULL,
+      FOREIGN KEY (development_id) REFERENCES developments(id) ON DELETE CASCADE,
+      FOREIGN KEY (tag_id) REFERENCES tags(id) ON DELETE CASCADE
+    );
   `);
 
   console.log("Database initialized");
