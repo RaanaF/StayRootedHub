@@ -241,10 +241,10 @@ export class SQLiteStorage implements IStorage {
 
   // Petitions
   async getPetition(id: string): Promise<PetitionWithDetails | undefined> {
-    const petition = db.prepare("SELECT * FROM petitions WHERE id = ?").get(id) as Petition | undefined;
+    const petition = db.prepare("SELECT * FROM petitions WHERE id = ?").get(id) as any;
     if (!petition) return undefined;
 
-    const development = await this.getDevelopment(petition.developmentId);
+    const development = await this.getDevelopment(petition.development_id);
     if (!development) return undefined;
 
     const signatures = db.prepare(`
